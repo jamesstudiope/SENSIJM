@@ -1,0 +1,1219 @@
+```html
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SENSIJM — Gaming Configuration System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            bgDeep: '#040911',
+            bgCard: '#081321',
+            bgCardAlt: '#0b1a2d',
+            cyanNeon: '#00E5FF',
+            cyanDim: '#00A8C6',
+            blueNeon: '#0077FF',
+          },
+          fontFamily: {
+            orbitron: ['Orbitron', 'sans-serif'],
+            rajdhani: ['Rajdhani', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          boxShadow: {
+            'cyan-glow': '0 0 12px rgba(0, 229, 255, 0.35), inset 0 0 8px rgba(0, 229, 255, 0.08)',
+            'cyan-btn': '0 0 16px rgba(0, 229, 255, 0.5)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --cyan: #00E5FF;
+      --blue: #0077FF;
+      --bg-deep: #040911;
+      --bg-card: #081321;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #0a1f36 0%, #03070e 60%, #010306 100%);
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    /* Phone shell for desktop preview, full width on mobile */
+    #app-shell {
+      width: 100%;
+      max-width: 430px;
+      height: 100vh;
+      max-height: 920px;
+      background: linear-gradient(180deg, #050d17 0%, #03070d 100%);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-left: 1px solid rgba(0,229,255,0.2);
+      border-right: 1px solid rgba(0,229,255,0.2);
+      box-shadow: 0 0 60px rgba(0, 229, 255, 0.15);
+    }
+    @media (min-width: 500px) {
+      #app-shell {
+        height: 92vh;
+        border-radius: 28px;
+        border: 2px solid rgba(0, 229, 255, 0.45);
+      }
+    }
+    .sensi-card {
+      background: linear-gradient(145deg, rgba(10, 25, 44, 0.92), rgba(5, 13, 24, 0.96));
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      border-radius: 14px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5), inset 0 0 12px rgba(0, 229, 255, 0.04);
+    }
+    .sensi-card-active {
+      border-color: #00E5FF;
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.28), inset 0 0 12px rgba(0, 229, 255, 0.1);
+    }
+    .sensi-btn-primary {
+      background: linear-gradient(90deg, #00C8FF 0%, #00E5FF 50%, #0099FF 100%);
+      color: #02101a;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.45);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .sensi-btn-primary:active { transform: scale(0.97); filter: brightness(1.1); }
+    .sensi-btn-outline {
+      background: rgba(0, 229, 255, 0.08);
+      border: 1px solid rgba(0, 229, 255, 0.65);
+      color: #00E5FF;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .sensi-btn-outline:active { transform: scale(0.97); background: rgba(0, 229, 255, 0.2); }
+
+    /* Custom Futuristic Slider */
+    input[type="range"].sensi-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00E5FF var(--val, 50%), #16293f var(--val, 50%));
+      outline: none;
+    }
+    input[type="range"].sensi-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #00E5FF;
+      box-shadow: 0 0 10px #00E5FF;
+      cursor: pointer;
+    }
+    input[type="range"].sensi-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #00E5FF;
+      box-shadow: 0 0 10px #00E5FF;
+      cursor: pointer;
+    }
+
+    /* Scrollbar */
+    .scroll-area::-webkit-scrollbar { width: 4px; }
+    .scroll-area::-webkit-scrollbar-track { background: transparent; }
+    .scroll-area::-webkit-scrollbar-thumb { background: rgba(0,229,255,0.3); border-radius: 4px; }
+
+    /* Animations */
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .anim-fade { animation: fadeIn 0.22s ease-out; }
+    body.no-anim .anim-fade { animation: none !important; }
+    .glow-text { text-shadow: 0 0 10px rgba(0, 229, 255, 0.55); }
+    .bg-grid {
+      background-image: linear-gradient(rgba(0,229,255,0.04) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(0,229,255,0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .toggle-switch {
+      width: 44px; height: 24px; border-radius: 999px;
+      background: #1b2c40; border: 1px solid rgba(0,229,255,0.35);
+      position: relative; transition: 0.2s; cursor: pointer;
+    }
+    .toggle-switch.on { background: rgba(0,229,255,0.28); border-color: #00E5FF; box-shadow: 0 0 10px rgba(0,229,255,0.35); }
+    .toggle-switch::after {
+      content: ''; position: absolute; top: 2px; left: 2px;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: #8aa3ba; transition: 0.2s;
+    }
+    .toggle-switch.on::after { transform: translateX(20px); background: #00E5FF; box-shadow: 0 0 8px #00E5FF; }
+  </style>
+</head>
+<body>
+
+<div id="app-shell" class="bg-grid">
+  <!-- TOP HEADER -->
+  <header id="top-header" class="flex items-center justify-between px-4 py-3 border-b border-cyanNeon/25 bg-[#040a12]/95 backdrop-blur-md z-20 shrink-0">
+    <!-- Dynamic header injected by JS -->
+  </header>
+
+  <!-- MAIN SCROLLABLE CONTENT -->
+  <main id="main-content" class="scroll-area flex-1 overflow-y-auto px-3.5 py-3 space-y-3.5 pb-20">
+    <!-- Views injected by JS -->
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav id="bottom-nav" class="shrink-0 bg-[#040a12]/98 border-t border-cyanNeon/30 px-1 py-1.5 flex items-center justify-around z-20 backdrop-blur-md">
+    <!-- Nav items injected by JS -->
+  </nav>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-[#071c2e] border border-cyanNeon text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-cyan-glow z-50 opacity-0 pointer-events-none transition-all duration-200 flex items-center gap-2 whitespace-nowrap"></div>
+
+  <!-- MODAL CONTAINER -->
+  <div id="modal-backdrop" class="hidden absolute inset-0 bg-black/80 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+    <div id="modal-box" class="sensi-card w-full max-w-[380px] p-4 max-h-[82vh] overflow-y-auto scroll-area anim-fade"></div>
+  </div>
+
+  <!-- Hidden file input for JSON import -->
+  <input type="file" id="import-file-input" accept="application/json,.json" class="hidden" />
+</div>
+
+<script>
+// ==========================================
+// DATA & STATE MANAGEMENT (LocalStorage)
+// ==========================================
+const STORAGE_KEY = 'sensijm_state_v1';
+
+const DEFAULT_PROFILES = [
+  {
+    id: 'p_general',
+    name: 'General (Recomendado)',
+    description: 'Sensibilidad equilibrada para todo tipo de juego.',
+    general: 95, redDot: 90, scope2x: 85, scope4x: 75, sniper: 50, freeLook: 80,
+    fireButton: 50, dpiRef: 420, favorite: true,
+    createdAt: '2026-12-01', updatedAt: '2026-12-01'
+  },
+  {
+    id: 'p_alta',
+    name: 'Alta Sensibilidad',
+    description: 'Ideal para jugadores agresivos y rush cercano.',
+    general: 100, redDot: 98, scope2x: 92, scope4x: 85, sniper: 62, freeLook: 95,
+    fireButton: 46, dpiRef: 600, favorite: false,
+    createdAt: '2026-12-01', updatedAt: '2026-12-01'
+  },
+  {
+    id: 'p_precision',
+    name: 'Precisión Total',
+    description: 'Control estable para disparos precisos a media distancia.',
+    general: 88, redDot: 82, scope2x: 78, scope4x: 70, sniper: 45, freeLook: 72,
+    fireButton: 54, dpiRef: 411, favorite: false,
+    createdAt: '2026-12-01', updatedAt: '2026-12-01'
+  },
+  {
+    id: 'p_sniper',
+    name: 'Francotirador',
+    description: 'Optimizado para uso de francotiradores y largas distancias.',
+    general: 82, redDot: 75, scope2x: 70, scope4x: 64, sniper: 38, freeLook: 65,
+    fireButton: 56, dpiRef: 392, favorite: false,
+    createdAt: '2026-12-01', updatedAt: '2026-12-01'
+  },
+  {
+    id: 'p_personal',
+    name: 'Mi Perfil Personal',
+    description: 'Configuración personalizada guardada por el usuario.',
+    general: 94, redDot: 88, scope2x: 84, scope4x: 74, sniper: 52, freeLook: 78,
+    fireButton: 50, dpiRef: 450, favorite: true,
+    createdAt: '2026-12-10', updatedAt: '2026-12-15'
+  }
+];
+
+const DEFAULT_STATE = {
+  activeTab: 'inicio',
+  activeProfileId: 'p_general',
+  searchQuery: '',
+  profiles: DEFAULT_PROFILES,
+  draftSensi: { ...DEFAULT_PROFILES[0] },
+  settings: {
+    darkCyan: true,
+    animations: true,
+    soundEffects: true,
+    notifications: true,
+  },
+  device: null,
+  activeTool: null, // 'recommender' | 'calculator' | 'comparator' | 'scanner' | 'guides' | 'backup'
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    const parsed = JSON.parse(raw);
+    return {
+      ...DEFAULT_STATE,
+      ...parsed,
+      settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
+      profiles: Array.isArray(parsed.profiles) && parsed.profiles.length ? parsed.profiles : DEFAULT_PROFILES,
+      activeTool: null
+    };
+  } catch (e) {
+    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      activeProfileId: state.activeProfileId,
+      profiles: state.profiles,
+      draftSensi: state.draftSensi,
+      settings: state.settings,
+    }));
+  } catch (e) {}
+}
+
+// ==========================================
+// DEVICE DETECTION (Browser/WebView APIs)
+// ==========================================
+function detectDevice() {
+  const ua = navigator.userAgent || '';
+  let brand = 'Android', model = 'Dispositivo Móvil';
+  if (/Samsung|SM-/i.test(ua)) { brand = 'Samsung'; model = (ua.match(/SM-[A-Z0-9]+/i) || ['Galaxy Series'])[0]; }
+  else if (/Xiaomi|Redmi|POCO/i.test(ua)) { brand = 'Xiaomi'; model = (ua.match(/(Redmi|POCO|Mi)[^;)]*/i) || ['Series'])[0].trim(); }
+  else if (/Motorola|Moto/i.test(ua)) { brand = 'Motorola'; model = (ua.match(/Moto[^;)]*/i) || ['Series'])[0].trim(); }
+  else if (/Huawei/i.test(ua)) { brand = 'Huawei'; model = 'Dispositivo Huawei'; }
+  else if (/iPhone/i.test(ua)) { brand = 'Apple'; model = 'iPhone'; }
+  else if (/Windows/i.test(ua)) { brand = 'PC / Web'; model = 'Navegador Desktop'; }
+  else if (/Android/i.test(ua)) {
+    const m = ua.match(/Android\s+([0-9.]+);\s*([^;)]+)/i);
+    if (m && m[2]) model = m[2].replace(/Build\/.*/i, '').trim();
+  }
+  const androidVerMatch = ua.match(/Android\s+([0-9.]+)/i);
+  const androidVer = androidVerMatch ? `Android ${androidVerMatch[1]}` : (navigator.platform || 'No disponible');
+  const w = Math.round(window.screen.width * (window.devicePixelRatio || 1));
+  const h = Math.round(window.screen.height * (window.devicePixelRatio || 1));
+  const dpr = window.devicePixelRatio || 1;
+  const estDpi = Math.round(dpr * 160);
+  const cores = navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency} núcleos` : 'No disponible';
+  const ram = navigator.deviceMemory ? `${navigator.deviceMemory}.00 GB` : 'No disponible por el navegador';
+  state.device = {
+    brand,
+    model,
+    deviceName: `${brand} ${model}`,
+    androidVersion: androidVer,
+    resolution: `${w} x ${h}`,
+    density: `${estDpi} DPI (x${dpr.toFixed(1)})`,
+    logicalDpi: `${Math.round(window.screen.width)} dp`,
+    refreshRate: '60 - 120 Hz (según pantalla)',
+    processor: cores,
+    ramTotal: ram,
+    ramAvail: 'No accesible desde Web',
+    storage: 'Consultar en Android nativo',
+    online: navigator.onLine ? 'En línea' : 'Sin conexión'
+  };
+}
+detectDevice();
+
+// ==========================================
+// HELPERS & ICONS
+// ==========================================
+const ICONS = {
+  home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>`,
+  target: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>`,
+  phone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><rect x="6" y="2" width="12" height="20" rx="2"/><circle cx="12" cy="18" r="1"/></svg>`,
+  users: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+  wrench: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
+  gear: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+  bell: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
+  menu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><path d="M3 12h18M3 6h18M3 18h18"/></svg>`,
+  back: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="w-5 h-5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`,
+  brain: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="w-7 h-7"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2.04z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2.04z"/></svg>`,
+  calc: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8" y2="11.01"/><line x1="12" y1="11" x2="12" y2="11.01"/><line x1="16" y1="11" x2="16" y2="11.01"/><line x1="8" y1="15" x2="8" y2="15.01"/><line x1="12" y1="15" x2="12" y2="15.01"/><line x1="16" y1="15" x2="16" y2="19"/></svg>`,
+  scale: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6"><path d="M12 3v18M5 8h14M6 8l-3 7h6l-3-7zM18 8l-3 7h6l-3-7zM8 21h8"/></svg>`,
+  book: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+  cloud: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>`,
+  info: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>`,
+  plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-4 h-4"><path d="M12 5v14M5 12h14"/></svg>`,
+  star: `<svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`,
+  trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>`,
+  copy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+  share: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>`,
+};
+
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('opacity-0', 'pointer-events-none');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.classList.add('opacity-0', 'pointer-events-none');
+  }, 2400);
+}
+
+function openModal(html) {
+  document.getElementById('modal-box').innerHTML = html;
+  document.getElementById('modal-backdrop').classList.remove('hidden');
+}
+function closeModal() {
+  document.getElementById('modal-backdrop').classList.add('hidden');
+}
+document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+  if (e.target.id === 'modal-backdrop') closeModal();
+});
+
+function copyText(text, successMsg = 'Copiado al portapapeles') {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+  } else {
+    fallbackCopy(text, successMsg);
+  }
+}
+function fallbackCopy(text, msg) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); showToast(msg); } catch (e) { showToast('No se pudo copiar'); }
+  document.body.removeChild(ta);
+}
+
+function getActiveProfile() {
+  return state.profiles.find(p => p.id === state.activeProfileId) || state.profiles[0];
+}
+
+function formatConfigText(p) {
+  return `🎮 SENSIJM — ${p.name}
+• General: ${p.general}
+• Punto Rojo: ${p.redDot}
+• Mira 2X: ${p.scope2x}
+• Mira 4X: ${p.scope4x}
+• Francotirador: ${p.sniper}
+• Cámara 360°: ${p.freeLook}
+• Tamaño botón disparo: ${p.fireButton}%
+• DPI de referencia: ${p.dpiRef}
+(Configuración orientativa y personalizable)`;
+}
+
+function navigate(tab, tool = null) {
+  state.activeTab = tab;
+  state.activeTool = tool;
+  render();
+  document.getElementById('main-content').scrollTop = 0;
+}
+
+// ==========================================
+// RENDER ENGINE
+// ==========================================
+function render() {
+  document.body.classList.toggle('no-anim', !state.settings.animations);
+  renderHeader();
+  renderBottomNav();
+  const main = document.getElementById('main-content');
+  if (state.activeTab === 'inicio') main.innerHTML = renderInicio();
+  else if (state.activeTab === 'sensibilidad') main.innerHTML = renderSensibilidad();
+  else if (state.activeTab === 'dispositivo') main.innerHTML = renderDispositivo();
+  else if (state.activeTab === 'perfiles') main.innerHTML = renderPerfiles();
+  else if (state.activeTab === 'herramientas') main.innerHTML = renderHerramientas();
+  else if (state.activeTab === 'ajustes') main.innerHTML = renderAjustes();
+}
+
+function renderHeader() {
+  const header = document.getElementById('top-header');
+  if (state.activeTab === 'inicio') {
+    header.innerHTML = `
+      <button onclick="navigate('ajustes')" class="p-1.5 text-cyanNeon hover:bg-cyanNeon/10 rounded-lg" title="Menú">${ICONS.menu}</button>
+      <div class="text-center leading-none">
+        <div class="font-orbitron font-black text-xl tracking-wider glow-text">
+          <span class="text-white">SENSI</span><span class="text-cyanNeon">JM</span>
+        </div>
+        <div class="text-[8px] font-rajdhani tracking-[0.25em] text-cyanNeon/80 uppercase">Gaming Configuration System</div>
+      </div>
+      <button onclick="showNotifications()" class="p-1.5 text-cyanNeon hover:bg-cyanNeon/10 rounded-lg relative" title="Notificaciones">
+        ${ICONS.bell}
+        <span class="w-2 h-2 bg-cyanNeon rounded-full absolute top-1.5 right-1.5 shadow-[0_0_6px_#00E5FF]"></span>
+      </button>
+    `;
+    return;
+  }
+
+  const titles = {
+    sensibilidad: 'SENSIBILIDAD',
+    dispositivo: 'MI DISPOSITIVO',
+    perfiles: 'PERFILES',
+    herramientas: state.activeTool ? 'HERRAMIENTA' : 'HERRAMIENTAS',
+    ajustes: 'AJUSTES',
+  };
+
+  let rightBtn = `<div class="w-8"></div>`;
+  if (state.activeTab === 'sensibilidad') {
+    rightBtn = `<button onclick="resetDraftSensi()" class="p-1.5 text-cyanNeon hover:bg-cyanNeon/10 rounded-lg text-xs font-bold" title="Restablecer">↺</button>`;
+  } else if (state.activeTab === 'perfiles') {
+    rightBtn = `<button onclick="openCreateProfileModal()" class="p-1.5 text-cyanNeon hover:bg-cyanNeon/10 rounded-lg" title="Nuevo Perfil">${ICONS.plus}</button>`;
+  }
+
+  const backAction = (state.activeTab === 'herramientas' && state.activeTool)
+    ? `navigate('herramientas', null)`
+    : `navigate('inicio')`;
+
+  header.innerHTML = `
+    <button onclick="${backAction}" class="p-1.5 text-cyanNeon hover:bg-cyanNeon/10 rounded-lg">${ICONS.back}</button>
+    <div class="font-orbitron font-bold text-sm tracking-[0.14em] text-white glow-text">${titles[state.activeTab]}</div>
+    ${rightBtn}
+  `;
+}
+
+function renderBottomNav() {
+  const nav = document.getElementById('bottom-nav');
+  const items = [
+    { id: 'inicio', label: 'Inicio', icon: ICONS.home },
+    { id: 'sensibilidad', label: 'Sensi', icon: ICONS.target },
+    { id: 'dispositivo', label: 'Equipo', icon: ICONS.phone },
+    { id: 'perfiles', label: 'Perfiles', icon: ICONS.users },
+    { id: 'herramientas', label: 'Tools', icon: ICONS.wrench },
+    { id: 'ajustes', label: 'Ajustes', icon: ICONS.gear },
+  ];
+  nav.innerHTML = items.map(it => {
+    const active = state.activeTab === it.id;
+    return `
+      <button onclick="navigate('${it.id}')" class="flex flex-col items-center justify-center flex-1 py-1 rounded-lg transition-all ${active ? 'text-cyanNeon' : 'text-slate-400 hover:text-slate-200'}">
+        <div class="${active ? 'drop-shadow-[0_0_6px_rgba(0,229,255,0.8)]' : ''}">${it.icon}</div>
+        <span class="text-[9px] font-rajdhani font-bold tracking-wide mt-0.5">${it.label}</span>
+        ${active ? `<span class="w-4 h-0.5 bg-cyanNeon rounded-full mt-0.5 shadow-[0_0_6px_#00E5FF]"></span>` : `<span class="w-4 h-0.5 mt-0.5"></span>`}
+      </button>
+    `;
+  }).join('');
+}
+
+// ==========================================
+// SCREEN 1: INICIO
+// ==========================================
+function renderInicio() {
+  const active = getActiveProfile();
+  return `
+    <div class="space-y-3.5 anim-fade">
+      <!-- Welcome Hero Card -->
+      <div class="sensi-card sensi-card-active p-4 relative overflow-hidden">
+        <div class="absolute -right-8 -top-8 w-36 h-36 bg-cyanNeon/15 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="relative z-10">
+          <div class="text-xs font-rajdhani font-bold text-cyanNeon tracking-widest uppercase">SISTEMA ACTIVO • GRATIS</div>
+          <h1 class="font-orbitron font-black text-xl text-white mt-0.5">¡HOLA, JUGADOR!</h1>
+          <p class="text-xs text-slate-300 mt-1 max-w-[260px]">Optimiza tu sensibilidad orientativa y gestiona tus perfiles gaming en un solo lugar.</p>
+          <div class="flex gap-2 mt-3">
+            <button onclick="navigate('herramientas', 'guides')" class="sensi-btn-primary text-[10px] px-4 py-2 rounded-lg">VER GUÍA</button>
+            <button onclick="navigate('sensibilidad')" class="sensi-btn-outline text-[10px] px-3 py-2 rounded-lg">ABRIR SENSI</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Device Detected Card -->
+      <div class="sensi-card p-3.5 flex items-center justify-between gap-2">
+        <div>
+          <div class="text-[10px] font-rajdhani font-bold text-cyanNeon tracking-wider uppercase">Dispositivo Detectado</div>
+          <div class="font-orbitron font-bold text-sm text-white mt-0.5">${state.device.deviceName}</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">${state.device.resolution} • ${state.device.density}</div>
+        </div>
+        <button onclick="navigate('dispositivo')" class="sensi-btn-outline text-[10px] px-3 py-2 rounded-lg shrink-0">VER DETALLES</button>
+      </div>
+
+      <!-- Smart Recommendation Card -->
+      <div class="sensi-card p-3.5">
+        <div class="text-[10px] font-rajdhani font-bold text-cyanNeon tracking-wider uppercase mb-2">Recomendación Inteligente</div>
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-cyanNeon/10 border border-cyanNeon/40 flex items-center justify-center text-cyanNeon shrink-0 shadow-cyan-glow">
+            ${ICONS.brain}
+          </div>
+          <div class="flex-1">
+            <p class="text-xs text-slate-200 leading-snug">Según los datos de tu pantalla, generamos valores orientativos para tu estilo de juego.</p>
+            <button onclick="navigate('herramientas', 'recommender')" class="sensi-btn-primary text-[10px] px-3.5 py-1.5 rounded-lg mt-2">VER RECOMENDACIONES</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Access Grid -->
+      <div>
+        <div class="text-[10px] font-rajdhani font-bold text-cyanNeon tracking-wider uppercase mb-2 px-0.5">Accesos Rápidos</div>
+        <div class="grid grid-cols-4 gap-2">
+          ${[
+            { label: 'Sensibilidad', icon: ICONS.target, action: `navigate('sensibilidad')` },
+            { label: 'Perfiles', icon: ICONS.users, action: `navigate('perfiles')` },
+            { label: 'Herramientas', icon: ICONS.wrench, action: `navigate('herramientas')` },
+            { label: 'Info App', icon: ICONS.info, action: `showAboutModal()` },
+          ].map(q => `
+            <button onclick="${q.action}" class="sensi-card p-2.5 flex flex-col items-center justify-center gap-1.5 hover:border-cyanNeon transition-colors">
+              <div class="text-cyanNeon">${q.icon}</div>
+              <span class="text-[10px] font-rajdhani font-bold text-slate-200">${q.label}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- Active Profile Summary -->
+      <div class="sensi-card p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <div class="text-[10px] font-rajdhani font-bold text-cyanNeon uppercase tracking-wider">Perfil Activo (${state.profiles.length} guardados)</div>
+            <div class="font-orbitron font-bold text-xs text-white mt-0.5">${active.name}</div>
+          </div>
+          <button onclick="navigate('perfiles')" class="text-[10px] text-cyanNeon font-bold underline">Cambiar</button>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center mt-2">
+          <div class="bg-[#040c16] rounded-lg p-1.5 border border-cyanNeon/20"><div class="text-[9px] text-slate-400">GENERAL</div><div class="font-orbitron text-xs font-bold text-cyanNeon">${active.general}</div></div>
+          <div class="bg-[#040c16] rounded-lg p-1.5 border border-cyanNeon/20"><div class="text-[9px] text-slate-400">PUNTO ROJO</div><div class="font-orbitron text-xs font-bold text-cyanNeon">${active.redDot}</div></div>
+          <div class="bg-[#040c16] rounded-lg p-1.5 border border-cyanNeon/20"><div class="text-[9px] text-slate-400">DPI REF.</div><div class="font-orbitron text-xs font-bold text-cyanNeon">${active.dpiRef}</div></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ==========================================
+// SCREEN 2: SENSIBILIDAD
+// ==========================================
+function renderSensibilidad() {
+  const d = state.draftSensi;
+  const sliders = [
+    { key: 'general', label: 'General', desc: 'Movimiento libre de cámara y giros rápidos.' },
+    { key: 'redDot', label: 'Punto Rojo', desc: 'Estabilidad al apuntar con mira básica.' },
+    { key: 'scope2x', label: 'Mira 2X', desc: 'Control para enfrentamientos a media distancia.' },
+    { key: 'scope4x', label: 'Mira 4X', desc: 'Precisión en tiroteos a media-larga distancia.' },
+    { key: 'sniper', label: 'Mira Francotirador', desc: 'Ajuste fino para disparos con rifle.' },
+    { key: 'freeLook', label: 'Cámara 360°', desc: 'Velocidad de observación del entorno.' },
+  ];
+
+  return `
+    <div class="space-y-3 anim-fade">
+      <!-- Profile selector -->
+      <div class="sensi-card p-2.5 flex items-center justify-between gap-2">
+        <span class="text-[10px] font-rajdhani font-bold text-cyanNeon uppercase shrink-0">Perfil:</span>
+        <select onchange="loadProfileIntoDraft(this.value)" class="flex-1 bg-[#040c16] border border-cyanNeon/40 rounded-lg px-2 py-1.5 text-xs text-white font-semibold outline-none">
+          ${state.profiles.map(p => `<option value="${p.id}" ${p.id === state.activeProfileId ? 'selected' : ''}>${p.name}</option>`).join('')}
+        </select>
+      </div>
+
+      <!-- Sliders card -->
+      <div class="sensi-card p-3.5 space-y-3.5">
+        ${sliders.map(s => `
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <div>
+                <div class="text-xs font-bold text-white flex items-center gap-1.5">
+                  <span class="text-cyanNeon text-[10px]">⊕</span> ${s.label}
+                </div>
+                <div class="text-[9px] text-slate-400">${s.desc}</div>
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="stepSensi('${s.key}', -1)" class="w-6 h-6 rounded bg-[#040c16] border border-cyanNeon/40 text-cyanNeon text-xs font-bold">-</button>
+                <input type="number" min="0" max="100" value="${d[s.key]}" onchange="setSensiVal('${s.key}', this.value)" class="w-10 text-center bg-[#040c16] border border-cyanNeon/50 rounded py-0.5 font-orbitron text-xs font-bold text-white outline-none" />
+                <button onclick="stepSensi('${s.key}', 1)" class="w-6 h-6 rounded bg-[#040c16] border border-cyanNeon/40 text-cyanNeon text-xs font-bold">+</button>
+              </div>
+            </div>
+            <input type="range" min="0" max="100" value="${d[s.key]}" style="--val:${d[s.key]}%" oninput="setSensiVal('${s.key}', this.value, this)" class="sensi-slider" />
+          </div>
+        `).join('')}
+      </div>
+
+      <!-- Additional settings -->
+      <div class="sensi-card p-3.5 space-y-2.5">
+        <div class="text-[10px] font-rajdhani font-bold text-cyanNeon uppercase tracking-wider">Ajustes Adicionales (Orientativos)</div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-slate-200">Tamaño Botón de Disparo (%)</span>
+          <div class="flex items-center gap-1.5">
+            <button onclick="stepExtra('fireButton', -1, 20, 100)" class="w-7 h-7 rounded bg-[#040c16] border border-cyanNeon/40 text-cyanNeon font-bold">-</button>
+            <span class="w-10 text-center font-orbitron text-xs font-bold text-cyanNeon">${d.fireButton}</span>
+            <button onclick="stepExtra('fireButton', 1, 20, 100)" class="w-7 h-7 rounded bg-[#040c16] border border-cyanNeon/40 text-cyanNeon font-bold">+</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-slate-200">DPI Recomendado (Referencia)</span>
+          <div class="flex items-center gap-1.5">
+            <button onclick="stepExtra('dpiRef', -10, 300, 1200)" class="w-7 h-7 rounded bg-[#040c16] border border-cyanNeon/40 text-cyanNeon font-bold">-</button>
+            <span class="w-12 text-center font-orbitron text-xs font-bold text-cyanNeon">${d.dpiRef}</span>
+            <button onclick="stepExtra('dpiRef', 10, 300, 1200)" class="w-7 h-7 rounded bg-[#040c16] border border-cyanNeon/40 text-cyanNeon font-bold">+</button>
+          </div>
+        </div>
+        <p class="text-[9px] text-slate-400 italic">Nota: SENSIJM no modifica automáticamente el DPI del sistema. Estos valores son de referencia manual.</p>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="saveDraftToActiveProfile()" class="sensi-btn-primary py-2.5 rounded-lg text-[10px]">GUARDAR PERFIL</button>
+        <button onclick="copyText(formatConfigText(state.draftSensi), 'Configuración copiada')" class="sensi-btn-outline py-2.5 rounded-lg text-[10px]">COPIAR CONFIG.</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="resetDraftSensi()" class="sensi-card py-2 rounded-lg text-[10px] font-bold text-slate-300 hover:text-white">RESTABLECER</button>
+        <button onclick="exportProfilesJSON()" class="sensi-card py-2 rounded-lg text-[10px] font-bold text-cyanNeon hover:border-cyanNeon">EXPORTAR JSON</button>
+      </div>
+    </div>
+  `;
+}
+
+function loadProfileIntoDraft(id) {
+  const p = state.profiles.find(x => x.id === id);
+  if (!p) return;
+  state.activeProfileId = id;
+  state.draftSensi = { ...p };
+  saveState();
+  render();
+  showToast(`Perfil "${p.name}" cargado`);
+}
+function setSensiVal(key, val, rangeEl) {
+  const n = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+  state.draftSensi[key] = n;
+  if (rangeEl) rangeEl.style.setProperty('--val', `${n}%`);
+  saveState();
+  if (!rangeEl) render();
+  else {
+    const parent = rangeEl.previousElementSibling;
+    const numInput = parent.querySelector('input[type="number"]');
+    if (numInput) numInput.value = n;
+  }
+}
+function stepSensi(key, delta) {
+  state.draftSensi[key] = Math.max(0, Math.min(100, (state.draftSensi[key] || 0) + delta));
+  saveState();
+  render();
+}
+function stepExtra(key, delta, min, max) {
+  state.draftSensi[key] = Math.max(min, Math.min(max, (state.draftSensi[key] || min) + delta));
+  saveState();
+  render();
+}
+function saveDraftToActiveProfile() {
+  const idx = state.profiles.findIndex(p => p.id === state.activeProfileId);
+  if (idx === -1) return;
+  const now = new Date().toISOString().slice(0, 10);
+  state.profiles[idx] = { ...state.profiles[idx], ...state.draftSensi, id: state.profiles[idx].id, updatedAt: now };
+  saveState();
+  showToast('Cambios guardados en el perfil');
+}
+function resetDraftSensi() {
+  state.draftSensi = { ...DEFAULT_PROFILES[0] };
+  saveState();
+  render();
+  showToast('Valores restablecidos');
+}
+
+// ==========================================
+// SCREEN 3: MI DISPOSITIVO
+// ==========================================
+function renderDispositivo() {
+  const dev = state.device;
+  const rows = [
+    ['Marca', dev.brand],
+    ['Modelo', dev.model],
+    ['Sistema', dev.androidVersion],
+    ['Resolución', dev.resolution],
+    ['Densidad (DPI)', dev.density],
+    ['Ancho Lógico', dev.logicalDpi],
+    ['Tasa de refresco', dev.refreshRate],
+    ['Procesador (CPU)', dev.processor],
+    ['RAM Total', dev.ramTotal],
+    ['RAM Disponible', dev.ramAvail],
+    ['Almacenamiento', dev.storage],
+    ['Estado red', dev.online],
+  ];
+
+  return `
+    <div class="space-y-3 anim-fade">
+      <div class="sensi-card sensi-card-active p-4 flex items-center gap-3.5">
+        <div class="w-14 h-20 rounded-xl bg-gradient-to-b from-cyanNeon/30 to-blueNeon/20 border border-cyanNeon flex items-center justify-center text-cyanNeon shadow-cyan-glow shrink-0">
+          ${ICONS.phone}
+        </div>
+        <div>
+          <div class="text-[10px] text-cyanNeon font-rajdhani font-bold uppercase tracking-wider">Dispositivo Detectado</div>
+          <div class="font-orbitron font-bold text-base text-white mt-0.5">${dev.brand}</div>
+          <div class="text-sm text-slate-200 font-semibold">${dev.model}</div>
+          <span class="inline-block mt-1.5 text-[10px] font-bold bg-cyanNeon/15 border border-cyanNeon/50 text-cyanNeon px-2.5 py-0.5 rounded-full">${dev.androidVersion}</span>
+        </div>
+      </div>
+
+      <div class="sensi-card p-3.5">
+        <div class="text-[10px] font-rajdhani font-bold text-cyanNeon uppercase tracking-wider mb-2">Información Técnica</div>
+        <div class="divide-y divide-cyanNeon/15">
+          ${rows.map(([k, v]) => `
+            <div class="flex items-center justify-between py-2 text-xs">
+              <span class="text-slate-400">${k}</span>
+              <span class="text-white font-semibold text-right max-w-[60%]">${v}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="refreshDeviceInfo()" class="sensi-btn-primary py-2.5 rounded-lg text-[10px]">ACTUALIZAR INFO</button>
+        <button onclick="copyDeviceInfo()" class="sensi-btn-outline py-2.5 rounded-lg text-[10px]">COPIAR INFO</button>
+      </div>
+      <button onclick="shareDeviceInfo()" class="sensi-card w-full py-2.5 rounded-lg text-[10px] font-bold text-cyanNeon flex items-center justify-center gap-2">
+        ${ICONS.share} COMPARTIR INFORMACIÓN
+      </button>
+    </div>
+  `;
+}
+function refreshDeviceInfo() { detectDevice(); render(); showToast('Información actualizada'); }
+function copyDeviceInfo() {
+  const d = state.device;
+  copyText(`📱 ${d.deviceName}\nSistema: ${d.androidVersion}\nResolución: ${d.resolution}\nDPI: ${d.density}\nCPU: ${d.processor}\nRAM: ${d.ramTotal}`, 'Info del dispositivo copiada');
+}
+function shareDeviceInfo() {
+  const d = state.device;
+  const text = `Mi dispositivo en SENSIJM: ${d.deviceName} (${d.resolution}, ${d.density})`;
+  if (navigator.share) navigator.share({ title: 'SENSIJM - Mi Dispositivo', text }).catch(() => {});
+  else copyText(text, 'Texto listo para compartir (copiado)');
+}
+
+// ==========================================
+// SCREEN 4: PERFILES
+// ==========================================
+function renderPerfiles() {
+  const q = (state.searchQuery || '').toLowerCase();
+  const filtered = state.profiles.filter(p => p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q));
+
+  return `
+    <div class="space-y-3 anim-fade">
+      <div class="relative">
+        <input type="text" value="${state.searchQuery}" oninput="state.searchQuery=this.value; render();" placeholder="Buscar perfil..." class="w-full bg-[#061220] border border-cyanNeon/40 rounded-xl pl-3.5 pr-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-cyanNeon" />
+      </div>
+
+      <div class="space-y-2.5">
+        ${filtered.length === 0 ? `<div class="sensi-card p-6 text-center text-xs text-slate-400">No se encontraron perfiles con ese nombre.</div>` : ''}
+        ${filtered.map(p => {
+          const isActive = p.id === state.activeProfileId;
+          return `
+            <div class="sensi-card p-3 ${isActive ? 'sensi-card-active' : ''}">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-start gap-2.5">
+                  <button onclick="toggleFavorite('${p.id}')" class="mt-0.5 ${p.favorite ? 'text-cyanNeon' : 'text-slate-600'}" title="Favorito">${ICONS.star}</button>
+                  <div>
+                    <div class="font-orbitron font-bold text-xs text-white flex items-center gap-2">
+                      ${p.name}
+                      ${isActive ? `<span class="text-[8px] bg-cyanNeon text-[#02101a] px-1.5 py-0.5 rounded font-black">ACTIVO</span>` : ''}
+                    </div>
+                    <p class="text-[10px] text-slate-400 mt-0.5">${p.description}</p>
+                    <div class="flex gap-2 mt-1.5 text-[9px] text-cyanNeon/90 font-semibold">
+                      <span>GEN:${p.general}</span><span>PR:${p.redDot}</span><span>2X:${p.scope2x}</span><span>DPI:${p.dpiRef}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 mt-2.5 pt-2 border-t border-cyanNeon/15">
+                <button onclick="loadProfileIntoDraft('${p.id}'); navigate('sensibilidad');" class="flex-1 bg-cyanNeon/15 border border-cyanNeon/50 text-cyanNeon text-[9px] font-bold py-1.5 rounded-lg">${isActive ? 'EDITAR' : 'ACTIVAR'}</button>
+                <button onclick="duplicateProfile('${p.id}')" class="px-2.5 py-1.5 bg-[#040c16] border border-cyanNeon/25 rounded-lg text-[9px] text-slate-200">Duplicar</button>
+                <button onclick="copyText(formatConfigText(state.profiles.find(x=>x.id==='${p.id}')), 'Perfil copiado')" class="p-1.5 bg-[#040c16] border border-cyanNeon/25 rounded-lg text-cyanNeon" title="Copiar">${ICONS.copy}</button>
+                <button onclick="confirmDeleteProfile('${p.id}')" class="p-1.5 bg-[#040c16] border border-red-500/40 rounded-lg text-red-400" title="Eliminar">${ICONS.trash}</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <button onclick="navigate('herramientas','comparator')" class="sensi-card py-2 rounded-lg text-[9px] font-bold text-cyanNeon">COMPARAR</button>
+        <button onclick="exportProfilesJSON()" class="sensi-card py-2 rounded-lg text-[9px] font-bold text-cyanNeon">EXPORTAR</button>
+        <button onclick="triggerImportJSON()" class="sensi-card py-2 rounded-lg text-[9px] font-bold text-cyanNeon">IMPORTAR</button>
+      </div>
+
+      <button onclick="openCreateProfileModal()" class="sensi-btn-primary w-full py-2.5 rounded-xl text-[11px] flex items-center justify-center gap-1.5">
+        ${ICONS.plus} CREAR NUEVO PERFIL
+      </button>
+    </div>
+  `;
+}
+
+function toggleFavorite(id) {
+  const p = state.profiles.find(x => x.id === id);
+  if (p) { p.favorite = !p.favorite; saveState(); render(); }
+}
+function duplicateProfile(id) {
+  const p = state.profiles.find(x => x.id === id);
+  if (!p) return;
+  const copy = { ...p, id: 'p_' + Date.now(), name: p.name + ' (Copia)', favorite: false, createdAt: new Date().toISOString().slice(0,10) };
+  state.profiles.unshift(copy);
+  saveState(); render(); showToast('Perfil duplicado');
+}
+function confirmDeleteProfile(id) {
+  if (state.profiles.length <= 1) return showToast('Debe quedar al menos un perfil');
+  const p = state.profiles.find(x => x.id === id);
+  openModal(`
+    <div class="text-center space-y-3">
+      <div class="font-orbitron font-bold text-sm text-white">¿Eliminar perfil?</div>
+      <p class="text-xs text-slate-300">Se eliminará permanentemente <strong class="text-cyanNeon">${p.name}</strong>.</p>
+      <div class="grid grid-cols-2 gap-2 pt-2">
+        <button onclick="closeModal()" class="sensi-card py-2 rounded-lg text-xs text-slate-300">Cancelar</button>
+        <button onclick="deleteProfile('${id}')" class="bg-red-500/20 border border-red-400 text-red-300 font-bold py-2 rounded-lg text-xs">Eliminar</button>
+      </div>
+    </div>
+  `);
+}
+function deleteProfile(id) {
+  state.profiles = state.profiles.filter(x => x.id !== id);
+  if (state.activeProfileId === id) {
+    state.activeProfileId = state.profiles[0].id;
+    state.draftSensi = { ...state.profiles[0] };
+  }
+  saveState(); closeModal(); render(); showToast('Perfil eliminado');
+}
+function openCreateProfileModal() {
+  openModal(`
+    <div class="space-y-3">
+      <div class="font-orbitron font-bold text-sm text-cyanNeon">NUEVO PERFIL</div>
+      <input id="new-p-name" type="text" placeholder="Nombre del perfil (ej: Rush Pro)" class="w-full bg-[#040c16] border border-cyanNeon/40 rounded-lg px-3 py-2 text-xs text-white outline-none" />
+      <input id="new-p-desc" type="text" placeholder="Descripción breve" class="w-full bg-[#040c16] border border-cyanNeon/40 rounded-lg px-3 py-2 text-xs text-white outline-none" />
+      <div class="text-[10px] text-slate-400">Se usarán los valores actuales de la pantalla Sensibilidad.</div>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closeModal()" class="sensi-card py-2 rounded-lg text-xs text-slate-300">Cancelar</button>
+        <button onclick="createProfile()" class="sensi-btn-primary py-2 rounded-lg text-xs">CREAR</button>
+      </div>
+    </div>
+  `);
+}
+function createProfile() {
+  const name = (document.getElementById('new-p-name').value || '').trim();
+  const desc = (document.getElementById('new-p-desc').value || '').trim() || 'Configuración personalizada.';
+  if (!name) return showToast('Escribe un nombre para el perfil');
+  const now = new Date().toISOString().slice(0, 10);
+  const newP = { ...state.draftSensi, id: 'p_' + Date.now(), name, description: desc, favorite: false, createdAt: now, updatedAt: now };
+  state.profiles.unshift(newP);
+  state.activeProfileId = newP.id;
+  saveState(); closeModal(); render(); showToast('Perfil creado con éxito');
+}
+
+// ==========================================
+// SCREEN 5: HERRAMIENTAS
+// ==========================================
+function renderHerramientas() {
+  if (state.activeTool === 'recommender') return renderToolRecommender();
+  if (state.activeTool === 'calculator') return renderToolCalculator();
+  if (state.activeTool === 'comparator') return renderToolComparator();
+  if (state.activeTool === 'guides') return renderToolGuides();
+
+  const tools = [
+    { id: 'recommender', icon: ICONS.brain, title: 'RECOMENDADOR INTELIGENTE', desc: 'Obtén recomendaciones orientativas según tus preferencias.', action: `navigate('herramientas','recommender')` },
+    { id: 'calculator', icon: ICONS.calc, title: 'CALCULADORA DE SENSIBILIDAD', desc: 'Calcula valores proporcionales mediante reglas configurables.', action: `navigate('herramientas','calculator')` },
+    { id: 'comparator', icon: ICONS.scale, title: 'COMPARAR PERFILES', desc: 'Compara dos perfiles lado a lado y revisa diferencias.', action: `navigate('herramientas','comparator')` },
+    { id: 'scanner', icon: ICONS.phone, title: 'ESCÁNER DE DISPOSITIVO', desc: 'Actualiza los datos disponibles del teléfono.', action: `refreshDeviceInfo(); navigate('dispositivo');` },
+    { id: 'guides', icon: ICONS.book, title: 'GUÍAS Y TUTORIALES', desc: 'Aprende a configurar sensibilidad, miras y botón.', action: `navigate('herramientas','guides')` },
+    { id: 'backup', icon: ICONS.cloud, title: 'COPIA DE SEGURIDAD (JSON)', desc: 'Respalda o restaura todos tus perfiles locales.', action: `openBackupModal()` },
+  ];
+
+  return `
+    <div class="space-y-2.5 anim-fade">
+      ${tools.map(t => `
+        <button onclick="${t.action}" class="sensi-card w-full p-3.5 flex items-center gap-3.5 text-left hover:border-cyanNeon transition-colors">
+          <div class="w-11 h-11 rounded-xl bg-cyanNeon/10 border border-cyanNeon/40 flex items-center justify-center text-cyanNeon shrink-0">${t.icon}</div>
+          <div class="flex-1">
+            <div class="font-orbitron font-bold text-[11px] text-white">${t.title}</div>
+            <div class="text-[10px] text-slate-400 mt-0.5 leading-snug">${t.desc}</div>
+          </div>
+          <span class="text-cyanNeon font-bold text-sm">›</span>
+        </button>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderToolRecommender() {
+  return `
+    <div class="space-y-3 anim-fade">
+      <div class="sensi-card p-3.5 space-y-3">
+        <div class="font-orbitron font-bold text-xs text-cyanNeon">RECOMENDADOR INTELIGENTE (LOCAL)</div>
+        <p class="text-[11px] text-slate-300">Selecciona tu estilo de juego para calcular valores orientativos:</p>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="generateRec('rush')" class="sensi-btn-outline py-2 rounded-lg text-[10px]">RUSH</button>
+          <button onclick="generateRec('equilibrado')" class="sensi-btn-outline py-2 rounded-lg text-[10px]">EQUILIBRADO</button>
+          <button onclick="generateRec('precision')" class="sensi-btn-outline py-2 rounded-lg text-[10px]">PRECISIÓN</button>
+        </div>
+      </div>
+      <div id="rec-output"></div>
+    </div>
+  `;
+}
+function generateRec(style) {
+  const presets = {
+    rush: { general: 99, redDot: 95, scope2x: 89, scope4x: 80, sniper: 55, freeLook: 92, fireButton: 46, dpiRef: 580, reason: 'Enfocado en giros rápidos y combate cercano.' },
+    equilibrado: { general: 94, redDot: 89, scope2x: 84, scope4x: 74, sniper: 50, freeLook: 80, fireButton: 50, dpiRef: 420, reason: 'Balance ideal entre velocidad y estabilidad.' },
+    precision: { general: 86, redDot: 80, scope2x: 76, scope4x: 68, sniper: 42, freeLook: 70, fireButton: 55, dpiRef: 400, reason: 'Mayor control para tiros precisos a media-larga distancia.' },
+  };
+  const r = presets[style];
+  document.getElementById('rec-output').innerHTML = `
+    <div class="sensi-card sensi-card-active p-3.5 space-y-2 anim-fade">
+      <div class="font-orbitron text-xs font-bold text-cyanNeon uppercase">Propuesta: ${style}</div>
+      <p class="text-[11px] text-slate-300">${r.reason}</p>
+      <div class="grid grid-cols-3 gap-2 text-center text-[10px] pt-1">
+        <div class="bg-[#040c16] p-2 rounded">GEN <b class="text-cyanNeon">${r.general}</b></div>
+        <div class="bg-[#040c16] p-2 rounded">PR <b class="text-cyanNeon">${r.redDot}</b></div>
+        <div class="bg-[#040c16] p-2 rounded">2X <b class="text-cyanNeon">${r.scope2x}</b></div>
+        <div class="bg-[#040c16] p-2 rounded">4X <b class="text-cyanNeon">${r.scope4x}</b></div>
+        <div class="bg-[#040c16] p-2 rounded">AWM <b class="text-cyanNeon">${r.sniper}</b></div>
+        <div class="bg-[#040c16] p-2 rounded">DPI <b class="text-cyanNeon">${r.dpiRef}</b></div>
+      </div>
+      <button onclick='applyRecToDraft(${JSON.stringify(r)}, "${style}")' class="sensi-btn-primary w-full py-2 rounded-lg text-[10px] mt-2">APLICAR EN SENSIBILIDAD</button>
+    </div>
+  `;
+}
+function applyRecToDraft(r, style) {
+  state.draftSensi = { ...state.draftSensi, general: r.general, redDot: r.redDot, scope2x: r.scope2x, scope4x: r.scope4x, sniper: r.sniper, freeLook: r.freeLook, fireButton: r.fireButton, dpiRef: r.dpiRef };
+  saveState();
+  showToast(`Recomendación "${style}" cargada`);
+  navigate('sensibilidad');
+}
+
+function renderToolCalculator() {
+  return `
+    <div class="sensi-card p-3.5 space-y-3 anim-fade">
+      <div class="font-orbitron font-bold text-xs text-cyanNeon">CALCULADORA DE SENSIBILIDAD</div>
+      <label class="block text-xs text-slate-300">Sensibilidad General base (0-100):
+        <input id="calc-base" type="number" min="0" max="100" value="${state.draftSensi.general}" class="mt-1 w-full bg-[#040c16] border border-cyanNeon/40 rounded-lg px-3 py-2 text-white outline-none" />
+      </label>
+      <button onclick="runCalc()" class="sensi-btn-primary w-full py-2 rounded-lg text-[10px]">CALCULAR PROPORCIONES</button>
+      <div id="calc-out"></div>
+    </div>
+  `;
+}
+function runCalc() {
+  const base = Math.max(20, Math.min(100, parseInt(document.getElementById('calc-base').value, 10) || 90));
+  const res = {
+    general: base,
+    redDot: Math.max(0, base - 5),
+    scope2x: Math.max(0, base - 10),
+    scope4x: Math.max(0, base - 18),
+    sniper: Math.max(0, Math.round(base * 0.55)),
+    freeLook: Math.max(0, base - 12),
+    fireButton: state.draftSensi.fireButton,
+    dpiRef: state.draftSensi.dpiRef,
+  };
+  document.getElementById('calc-out').innerHTML = `
+    <div class="bg-[#040c16] border border-cyanNeon/30 rounded-lg p-3 text-xs space-y-1">
+      <div>General: <b class="text-cyanNeon">${res.general}</b> • Punto Rojo: <b class="text-cyanNeon">${res.redDot}</b></div>
+      <div>Mira 2X: <b class="text-cyanNeon">${res.scope2x}</b> • Mira 4X: <b class="text-cyanNeon">${res.scope4x}</b></div>
+      <div>Francotirador: <b class="text-cyanNeon">${res.sniper}</b> • Cámara 360°: <b class="text-cyanNeon">${res.freeLook}</b></div>
+      <button onclick='applyRecToDraft(${JSON.stringify(res)}, "Calculada")' class="sensi-btn-outline w-full py-1.5 rounded mt-2 text-[10px]">CARGAR EN SENSIBILIDAD</button>
+    </div>
+  `;
+}
+
+function renderToolComparator() {
+  const p1 = state.profiles[0];
+  const p2 = state.profiles[1] || state.profiles[0];
+  const fields = [['General','general'],['Punto Rojo','redDot'],['Mira 2X','scope2x'],['Mira 4X','scope4x'],['Francotirador','sniper'],['Cámara 360°','freeLook'],['Botón','fireButton'],['DPI Ref.','dpiRef']];
+  return `
+    <div class="sensi-card p-3.5 space-y-3 anim-fade">
+      <div class="font-orbitron font-bold text-xs text-cyanNeon">COMPARADOR DE PERFILES</div>
+      <div class="grid grid-cols-2 gap-2">
+        <select id="cmp-1" onchange="updateCmp()" class="bg-[#040c16] border border-cyanNeon/40 rounded px-2 py-1.5 text-[11px] text-white">
+          ${state.profiles.map((p,i) => `<option value="${p.id}" ${i===0?'selected':''}>${p.name}</option>`).join('')}
+        </select>
+        <select id="cmp-2" onchange="updateCmp()" class="bg-[#040c16] border border-cyanNeon/40 rounded px-2 py-1.5 text-[11px] text-white">
+          ${state.profiles.map((p,i) => `<option value="${p.id}" ${i===1?'selected':''}>${p.name}</option>`).join('')}
+        </select>
+      </div>
+      <div id="cmp-table" class="divide-y divide-cyanNeon/15 text-xs">
+        ${fields.map(([label, k]) => `
+          <div class="flex justify-between py-1.5">
+            <span class="text-slate-400">${label}</span>
+            <span class="font-orbitron text-[11px]"><b class="text-white">${p1[k]}</b> vs <b class="text-cyanNeon">${p2[k]}</b></span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+function updateCmp() {
+  const id1 = document.getElementById('cmp-1').value;
+  const id2 = document.getElementById('cmp-2').value;
+  const p1 = state.profiles.find(p => p.id === id1) || state.profiles[0];
+  const p2 = state.profiles.find(p => p.id === id2) || state.profiles[0];
+  const fields = [['General','general'],['Punto Rojo','redDot'],['Mira 2X','scope2x'],['Mira 4X','scope4x'],['Francotirador','sniper'],['Cámara 360°','freeLook'],['Botón','fireButton'],['DPI Ref.','dpiRef']];
+  document.getElementById('cmp-table').innerHTML = fields.map(([label, k]) => `
+    <div class="flex justify-between py-1.5">
+      <span class="text-slate-400">${label}</span>
+      <span class="font-orbitron text-[11px]"><b class="text-white">${p1[k]}</b> vs <b class="text-cyanNeon">${p2[k]}</b></span>
+    </div>
+  `).join('');
+}
+
+function renderToolGuides() {
+  const guides = [
+    ['¿Qué es la sensibilidad?', 'Controla qué tan rápido gira la cámara al deslizar el dedo en pantalla.'],
+    ['Cómo configurar cada mira', 'Empieza con valores medios y ajusta de 2 en 2 puntos según tu comodidad.'],
+    ['Tamaño del botón de disparo', 'Botones entre 45% y 55% suelen ser cómodos para la mayoría de pantallas.'],
+    ['Cómo interpretar el DPI', 'El DPI es informativo/referencia. SENSIJM no cambia los ajustes del sistema.'],
+    ['Cómo guardar configuraciones', 'Usa la pestaña Perfiles para respaldar y comparar tus pruebas en formato JSON.'],
+  ];
+  return `
+    <div class="space-y-2.5 anim-fade">
+      ${guides.map(([t, d]) => `
+        <div class="sensi-card p-3.5">
+          <div class="font-orbitron font-bold text-xs text-cyanNeon">${t}</div>
+          <p class="text-xs text-slate-300 mt-1 leading-relaxed">${d}</p>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ==========================================
+// SCREEN 6: AJUSTES
+// ==========================================
+function renderAjustes() {
+  const s = state.settings;
+  return `
+    <div class="space-y-3 anim-fade">
+      <div class="sensi-card p-3.5 space-y-3">
+        <div class="text-[10px] font-rajdhani font-bold text-cyanNeon uppercase tracking-wider">Apariencia</div>
+        <div class="flex items-center justify-between">
+          <div><div class="text-xs font-semibold text-white">Tema Oscuro (Cyan)</div><div class="text-[10px] text-slate-400">Identidad oficial SENSIJM</div></div>
+          <div onclick="toggleSetting('darkCyan')" class="toggle-switch ${s.darkCyan ? 'on' : ''}"></div>
+        </div>
+        <div class="flex items-center justify-between">
+          <div><div class="text-xs font-semibold text-white">Animaciones</div><div class="text-[10px] text-slate-400">Transiciones suaves de pantalla</div></div>
+          <div onclick="toggleSetting('animations')" class="toggle-switch ${s.animations ? 'on' : ''}"></div>
+        </div>
+        <div class="flex items-center justify-between">
+          <div><div class="text-xs font-semibold text-white">Efectos de sonido</div><div class="text-[10px] text-slate-400">Feedback táctil/sonoro</div></div>
+          <div onclick="toggleSetting('soundEffects')" class="toggle-switch ${s.soundEffects ? 'on' : ''}"></div>
+        </div>
+      </div>
+
+      <div class="sensi-card p-3.5 space-y-2.5">
+        <div class="text-[10px] font-rajdhani font-bold text-cyanNeon uppercase tracking-wider">General</div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-white">Notificaciones</span>
+          <div onclick="toggleSetting('notifications')" class="toggle-switch ${s.notifications ? 'on' : ''}"></div>
+        </div>
+        <button onclick="shareApp()" class="w-full flex items-center justify-between py-1.5 text-xs text-white border-t border-cyanNeon/15">
+          <span>Compartir SENSIJM</span><span class="text-cyanNeon">›</span>
+        </button>
+        <button onclick="showToast('¡Gracias por apoyar SENSIJM!')" class="w-full flex items-center justify-between py-1.5 text-xs text-white border-t border-cyanNeon/15">
+          <span>Calificar Aplicación</span><span class="text-cyanNeon">›</span>
+        </button>
+      </div>
+
+      <div class="sensi-card p-3.5 space-y-2">
+        <div class="text-[10px] font-rajdhani font-bold text-cyanNeon uppercase tracking-wider">Acerca de</div>
+        <div class="flex items-center justify-between text-xs"><span class="text-slate-300">Versión</span><span class="font-orbitron text-cyanNeon font-bold">1.0.0</span></div>
+        <button onclick="showAboutModal()" class="w-full flex items-center justify-between pt-2 text-xs text-white border-t border-cyanNeon/15">
+          <span>Información de la App</span><span class="text-cyanNeon">›</span>
+        </button>
+      </div>
+
+      <div class="text-center pt-2 opacity-80">
+        <div class="font-orbitron font-black text-base tracking-widest"><span class="text-white">SENSI</span><span class="text-cyanNeon">JM</span></div>
+        <div class="text-[9px] font-rajdhani tracking-[0.25em] text-cyanNeon">GAMING CONFIGURATION SYSTEM</div>
+      </div>
+    </div>
+  `;
+}
+
+function toggleSetting(key) {
+  state.settings[key] = !state.settings[key];
+  saveState(); render();
+  showToast('Ajuste guardado');
+}
+function shareApp() {
+  const text = 'Prueba SENSIJM – Gaming Configuration System para organizar tu sensibilidad y perfiles.';
+  if (navigator.share) navigator.share({ title: 'SENSIJM', text }).catch(() => {});
+  else copyText(text, 'Enlace de recomendación copiado');
+}
+
+// ==========================================
+// BACKUP (EXPORT / IMPORT JSON) & MODALS
+// ==========================================
+function exportProfilesJSON() {
+  const data = JSON.stringify({ app: 'SENSIJM', version: '1.0.0', profiles: state.profiles }, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `sensijm_backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Copia JSON descargada');
+}
+function triggerImportJSON() {
+  document.getElementById('import-file-input').click();
+}
+document.getElementById('import-file-input').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      const incoming = Array.isArray(parsed) ? parsed : parsed.profiles;
+      if (!Array.isArray(incoming) || !incoming.length) throw new Error();
+      state.profiles = incoming;
+      state.activeProfileId = incoming[0].id;
+      state.draftSensi = { ...incoming[0] };
+      saveState(); render(); closeModal();
+      showToast(`${incoming.length} perfiles importados`);
+    } catch (err) {
+      showToast('Archivo JSON inválido');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+function openBackupModal() {
+  openModal(`
+    <div class="space-y-3">
+      <div class="font-orbitron font-bold text-sm text-cyanNeon">COPIA DE SEGURIDAD</div>
+      <p class="text-xs text-slate-300">Exporta o restaura tus perfiles en formato JSON local.</p>
+      <button onclick="exportProfilesJSON()" class="sensi-btn-primary w-full py-2.5 rounded-lg text-xs">EXPORTAR PERFILES (.JSON)</button>
+      <button onclick="triggerImportJSON()" class="sensi-btn-outline w-full py-2.5 rounded-lg text-xs">IMPORTAR PERFILES (.JSON)</button>
+      <button onclick="closeModal()" class="sensi-card w-full py-2 rounded-lg text-xs text-slate-300">Cerrar</button>
+    </div>
+  `);
+}
+
+function showNotifications() {
+  openModal(`
+    <div class="space-y-3">
+      <div class="font-orbitron font-bold text-sm text-cyanNeon">NOTIFICACIONES</div>
+      <div class="bg-[#040c16] border border-cyanNeon/25 rounded-lg p-3 text-xs text-slate-200">
+        <b>¡Bienvenido a SENSIJM 1.0.0!</b><br/>
+        <span class="text-slate-400">Todas las funciones principales están activas y gratuitas.</span>
+      </div>
+      <button onclick="closeModal()" class="sensi-btn-outline w-full py-2 rounded-lg text-xs">Cerrar</button>
+    </div>
+  `);
+}
+
+function showAboutModal() {
+  openModal(`
+    <div class="space-y-2.5 text-center">
+      <div class="font-orbitron font-black text-xl"><span class="text-white">SENSI</span><span class="text-cyanNeon">JM</span></div>
+      <div class="text-[10px] text-cyanNeon tracking-widest uppercase">Gaming Configuration System v1.0.0</div>
+      <p class="text-xs text-slate-300 leading-relaxed pt-1">
+        Aplicación independiente de configuración y personalización orientativa. No contiene hacks, aimbot ni modifica archivos de terceros.
+      </p>
+      <button onclick="closeModal()" class="sensi-btn-primary w-full py-2 rounded-lg text-xs mt-2">ENTENDIDO</button>
+    </div>
+  `);
+}
+
+// Initial Render
+render();
+</script>
+</body>
+</html>
+```
